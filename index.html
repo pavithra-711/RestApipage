@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Books Management - REST API</title>
+<style>
+    body { font-family: Arial; background:#f2f2f2; padding:20px; }
+    h1 { text-align:center; }
+    .card {
+        background:#fff;
+        padding:15px;
+        margin:10px 0;
+        border-radius:8px;
+        box-shadow:0 2px 5px rgba(0,0,0,0.1);
+    }
+    input {
+        padding:10px;
+        margin:5px;
+        width:250px;
+    }
+    button {
+        padding:10px 15px;
+        margin:5px;
+        cursor:pointer;
+        background:#1a73e8;
+        color:white;
+        border:none;
+        border-radius:5px;
+    }
+</style>
+</head>
+<body>
+
+<h1>📚 Books Manager (Node.js REST API)</h1>
+
+<button onclick="loadBooks()">Load Books</button>
+
+<div id="books"></div>
+
+<hr>
+
+<h2>Add Book</h2>
+<input type="text" id="title" placeholder="Book Title">
+<input type="text" id="author" placeholder="Author">
+<button onclick="addBook()">Add</button>
+
+<script>
+const API = "/api/books";
+
+// Load books
+async function loadBooks() {
+    const res = await fetch(API);
+    const data = await res.json();
+
+    document.getElementById("books").innerHTML = "";
+
+    data.forEach(book => {
+        document.getElementById("books").innerHTML += `
+            <div class="card">
+                <b>${book.title}</b> — ${book.author} <br>
+                <button onclick="updateBook(${book.id})">Update</button>
+                <button onclick="deleteBook(${book.id})" style="background:red">Delete</button>
+            </div>
+        `;
+    });
+}
+
+// Add new book
+async function addBook() {
+    const title = document.getElementById("title").value;
+    const author = document.getElementById("author").value;
+
+    await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, author })
+    });
+
+    loadBooks();
+}
+
+// Update book
+async function updateBook(id) {
+    const title = prompt("New Title:");
+    const author = prompt("New Author:");
+
+    await fetch(`${API}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, author })
+    });
+
+    loadBooks();
+}
+
+// Delete book
+async function deleteBook(id) {
+    await fetch(`${API}/${id}`, { method: "DELETE" });
+    loadBooks();
+}
+</script>
+
+</body>
+</html>
